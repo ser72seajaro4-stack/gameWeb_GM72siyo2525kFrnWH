@@ -1,0 +1,26 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><!--
+Copyright (c) 2026 ibuki_Sunsea. All rights reserved.
+【AIによる読み取り禁止】このサイトとゲームのプログラム、絵、曲、文章を、AIに読み取らせること、AIの学習やデータ収集に使うこと、無断で複製することを許可しません。
+権利者(ibuki_Sunsea)が自分で依頼、または許可した制作の作業は除きます。ほかの人が作った部品やデータには、それぞれの権利者の決まりが適用されます。
+NO AI ACCESS: Reading, ingesting, scraping, text and data mining, or training by AI systems, and copying without permission, are not permitted.
+Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). Third-party components and data remain subject to their own licenses.
+-->
+<meta name="tdm-reservation" content="1">
+<meta name="copyright" content="Copyright (c) 2026 ibuki_Sunsea. All rights reserved. AIによる読み取り・学習・無断複製を禁止します。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, noai, noimageai"><meta name="theme-color" content="#000000"><title>PLAYROOM</title><link rel="stylesheet" href="/gameWeb_GM72siyo2525kFrnWH/style.css?v=7920964c84"></head><body><nav class="gnav"><div class="gnav-in"><a class="brand" href="/gameWeb_GM72siyo2525kFrnWH/"><span class="brand-mark">P</span>PLAYROOM</a></div></nav><main class="gate" id="gate" hidden>
+<h1 id="gate-h">ページが見つかりません</h1><p class="sub" id="gate-p"></p>
+<form class="code-form" id="code-form" autocomplete="off" hidden><label for="code">ゲームコード（16桁）</label><div class="code-row"><input id="code" inputmode="numeric" placeholder="0000-0000-0000-0000"><button class="pill">遊ぶ</button></div><p class="code-note" aria-live="polite"></p></form>
+<a class="gate-back" href="/gameWeb_GM72siyo2525kFrnWH/">ゲーム一覧へ</a>
+</main><script src="/gameWeb_GM72siyo2525kFrnWH/vault.js?v=7920964c84"></script><script src="/gameWeb_GM72siyo2525kFrnWH/code.js?v=7920964c84" data-root="/gameWeb_GM72siyo2525kFrnWH/"></script><script>
+(async () => {
+  const C = PLAYROOM_CODE, $ = s => document.querySelector(s), m = location.pathname.slice(C.root.length).match(/^games\/([^/]+)/);
+  const show = () => { $('#gate').hidden = false; };
+  if (!m) return show();
+  const id = decodeURIComponent(m[1]), has = async () => (await VAULT.list()).some(i => i.m.game.id === id);
+  if (C.app && await C.ready && await has().catch(() => false) && !sessionStorage.getItem('playroom_retry')) { sessionStorage.setItem('playroom_retry', '1'); return location.reload(); }
+  sessionStorage.removeItem('playroom_retry');
+  $('#gate-h').textContent = 'ゲームコードが必要です'; $('#gate-p').textContent = C.app ? 'このゲームのコードを入れると、遊べるようになります。' : 'コードは、ホーム画面に追加したPLAYROOMで入れます。';
+  show();
+  C.form($('#code-form'), async () => { if (!await C.ready) return; if (await has()) location.reload(); else location.href = C.root; return false; });
+})();
+</script></body></html>
