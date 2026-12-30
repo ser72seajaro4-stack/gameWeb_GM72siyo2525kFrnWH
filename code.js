@@ -15,7 +15,7 @@ window.PLAYROOM_CODE = (() => {
       const p = new URL(r.scope).pathname;
       if (p !== root && p.startsWith(root)) await r.unregister();
     }
-    const r = await navigator.serviceWorker.register(root + 'sw.js?v=7920964c84', { scope: root });
+    const r = await navigator.serviceWorker.register(root + 'sw.js?v=6cb221a82d', { scope: root });
     if (!r.active) await new Promise(res => { const w = r.installing || r.waiting; const f = () => /activated|redundant/.test(w.state) && res(); w.addEventListener('statechange', f); f(); });
     return true;
   })().catch(() => false), new Promise(r => setTimeout(r, 30000, false))]);
@@ -65,7 +65,7 @@ window.PLAYROOM_CODE = (() => {
     if (!box) { box = document.createElement('div'); box.className = 'code-wait'; box.setAttribute('role', 'status'); box.innerHTML = '<div><i></i><p></p><small>そのまま少しお待ちください</small></div>'; document.body.append(box); }
     box.querySelector('p').textContent = t; box.classList.toggle('on', !!t);
   }
-  window.addEventListener('pageshow', e => { if (e.persisted) { wait(''); document.querySelectorAll('.code-form button').forEach(b => b.disabled = false); } });
+  window.addEventListener('pageshow', e => { if (e.persisted) { wait(''); document.querySelectorAll('.code-form button').forEach(b => { const i = b.form && b.form.querySelector('input'); if (!i || !i.disabled) b.disabled = false; }); } });
   function form(el, done) {
     if (!app) return guide(el);
     el.hidden = false;
@@ -79,6 +79,23 @@ window.PLAYROOM_CODE = (() => {
       const c = Math.min(n + Math.max(0, Math.ceil(n / 4) - 1), inp.value.length); inp.setSelectionRange(c, c);
       say('');
     });
+    let timer = 0;
+    function lock(ms) {
+      clearInterval(timer); const end = performance.now() + ms;
+      const show = () => {
+        const left = end - performance.now();
+        if (left <= 0) { clearInterval(timer); timer = 0; check(true); return; }
+        const m = Math.ceil(left / 60000);
+        say('まちがったコードが5回続いたので、1時間入力できません。あと' + (m >= 60 ? '1時間' : m + '分') + 'で入力できます。追加ずみのゲームは遊べます。', 'warn');
+      };
+      inp.value = ''; inp.disabled = btn.disabled = true; show(); if (ms > 0) timer = setInterval(show, 5000);
+    }
+    async function check(was) {
+      let w; try { w = await VAULT.rest(root); } catch { if (was && !timer) timer = setTimeout(() => { timer = 0; check(true); }, 5000); return; }
+      if (w) lock(w); else if (was || inp.disabled) { clearInterval(timer); timer = 0; inp.disabled = btn.disabled = false; say('入力できるようになりました。', 'ok'); }
+    }
+    check();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && inp.disabled) check(); });
     el.addEventListener('submit', async e => {
       e.preventDefault();
       if (btn.disabled) return;
@@ -87,7 +104,10 @@ window.PLAYROOM_CODE = (() => {
       btn.disabled = true; say(''); inp.blur(); wait('コードを確かめています');
       try {
         const got = await VAULT.add(root, inp.value, (i, all) => wait(`ゲームを追加しています（${i} / ${all}）`));
-        if (!got) say(n > 16 ? 'ゲームコードは16桁の数字です。' : 'このコードのゲームは見つかりませんでした。数字を確かめてください。', 'warn');
+        if (!Array.isArray(got)) {
+          if (got.wait) { wait(''); lock(got.wait); return; }
+          say((n > 16 ? 'ゲームコードは16桁の数字です。' : 'このコードのゲームは見つかりませんでした。数字を確かめてください。') + 'あと' + got.left + '回まちがえると、1時間入力できなくなります。', 'warn');
+        }
         else {
           navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {});
           const t = got.length === 1 ? `「${got[0].title}」を追加しました。` : got.length ? `${got.length}本のゲームを追加しました。` : 'もう追加ずみです。';

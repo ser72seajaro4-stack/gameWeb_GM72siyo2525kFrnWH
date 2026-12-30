@@ -38,6 +38,18 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
   const items = () => tx('readonly', s => s.getAll());
   const put = it => tx('readwrite', s => s.put(it));
   const drop = vid => tx('readwrite', s => s.delete(vid));
+  const MISS = 5, REST = 3600000;
+  const meta = async (f) => { const d = await db(); return new Promise((ok, ng) => { const t = d.transaction('meta', 'readwrite'), s = t.objectStore('meta'), q = s.get('miss'); let v; q.onsuccess = () => { v = f(q.result || { n: 0, until: 0 }); if (v) s.put(v, 'miss'); else v = q.result || { n: 0, until: 0 }; }; t.oncomplete = () => ok(v); t.onerror = t.onabort = () => ng(t.error); }); };
+  const clock = async root => { const r = await Promise.race([fetch(root + '?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' }), new Promise((_, ng) => setTimeout(() => ng(Error('timeout')), 20000))]), t = Date.parse(r.headers.get('date')); if (!t) throw Error('network'); return t; };
+  async function rest(root) {
+    if (!(await meta(() => null)).until) return 0;
+    const now = await clock(root), v = await meta(o => o.until && o.until <= now ? { n: 0, until: 0 } : null);
+    return v.until ? Math.min(v.until - now, REST) : 0;
+  }
+  async function miss(root) {
+    const now = await clock(root), v = await meta(o => o.until > now ? null : { n: o.n + 1, until: o.n + 1 >= MISS ? now + REST : 0 });
+    return { left: Math.max(0, MISS - v.n), wait: v.until ? v.until - now : 0 };
+  }
   async function derive(code) {
     const k = await crypto.subtle.importKey('raw', enc.encode(digits(code)), 'PBKDF2', false, ['deriveBits']);
     const m = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(SALT), iterations: ITER }, k, 256);
@@ -54,8 +66,10 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
     return JSON.parse(dec.decode(await open(key, await r.arrayBuffer(), 'm')));
   }
   async function add(root, code, step) {
+    const w = await rest(root); if (w) return { left: 0, wait: w };
     const { vid, raw } = await derive(code), key = await aes(raw), m = await manifest(root, vid, key);
-    if (!m) return null;
+    if (!m) return miss(root);
+    if (!(await items()).some(i => i.vid === vid)) await meta(() => ({ n: 0, until: 0 }));
     await put({ vid, key, m, at: Date.now() });
     return m.game ? [m.game] : expand(root, m, vid, step);
   }
@@ -112,5 +126,5 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
     const buf = await src.slice(off, off + len).arrayBuffer();
     return { type, data: await open(it.key, buf, path) };
   }
-  g.VAULT = { digits, add, refresh, list, drop, items, put, manifest, file };
+  g.VAULT = { digits, add, rest, refresh, list, drop, items, put, manifest, file };
 })(self);
