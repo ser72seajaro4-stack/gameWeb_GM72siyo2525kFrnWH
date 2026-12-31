@@ -175,6 +175,8 @@ body{word-break:auto-phrase;line-break:strict}
 .code-wait small{color:var(--muted);font-size:13px}
 @keyframes code-turn{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.code-wait i{animation-duration:4s}}
+.visits{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.visits b{display:block;font-size:13px;font-weight:600;color:var(--ink)}
 .shelf-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .shelf-btn{flex:none;min-height:40px;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--tile2);color:var(--ink);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer;transition:background .2s,border-color .2s}
 .shelf-btn:hover{background:#2a2a2d}
