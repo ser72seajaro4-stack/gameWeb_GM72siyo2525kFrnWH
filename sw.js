@@ -5,7 +5,7 @@ Copyright (c) 2026 ibuki_Sunsea. All rights reserved.
 NO AI ACCESS: Reading, ingesting, scraping, text and data mining, or training by AI systems, and copying without permission, are not permitted.
 Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). Third-party components and data remain subject to their own licenses.
 */
-importScripts('vault.js?v=6cb221a82d');
+importScripts('vault.js?v=4507c0e1b4');
 const ROOT = new URL('./', self.location).pathname, GAMES = ROOT + 'games/';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

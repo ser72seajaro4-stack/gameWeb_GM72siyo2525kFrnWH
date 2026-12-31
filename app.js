@@ -23,11 +23,15 @@ const removeHtml=g=>`<button class="remove" data-vid="${esc(g.vid)}">この端�
 const card=g=>`<article class="card"><a class="card-art ${g.cover?'has-cover':'no-cover'}" href="${esc(gameUrl(g))}" style="--theme:${esc(g.color||'#3a3a40')}" aria-label="${esc(g.title)}を遊ぶ">${g.cover?`<img src="${esc(g.coverUrl||'')}" alt="" loading="lazy">`:`<span class="game-emoji">${esc(g.emoji||'🎮')}</span><span class="cover-title">${titleHtml(g)}</span>`}<span class="category">${esc(g.category||'GAME')}</span></a><div class="card-body"><h3>${titleHtml(g)}</h3><details class="desc"><summary>説明</summary><p>${descHtml(g.description)}</p>${removeHtml(g)}</details><div class="actions"><a class="play" href="${esc(gameUrl(g))}"><b class="play-long">ゲームを</b>遊ぶ <span>↗</span></a><button class="like ${voted.has(g.id)?'liked':''}" data-id="${esc(g.id)}" ${!configured?'disabled':''} aria-pressed="${voted.has(g.id)}" title="${voted.has(g.id)?'もう一度押すと取り消し':'いいね'}"><span class="heart">${voted.has(g.id)?'♥':'♡'}</span><span>${counts[g.id]||0}</span></button></div></div></article>`;
 function render(){
   if(!loaded){grid.innerHTML='<p class="empty">一覧を読み込んでいます…</p>';return}
-  const a=[...games];
+  if(window.SHELF&&SHELF.busy)return;
+  const v=window.SHELF?SHELF.view():{folder:null,list:games.map(game=>({game}))},folders=v.list.filter(e=>e.folder),mine=sort.value==='mine',inside=new Set(v.list.map(e=>e.game)),a=mine?v.list.filter(e=>e.game).map(e=>e.game):games.filter(g=>inside.has(g));
   if(sort.value==='likes')a.sort((x,y)=>(counts[y.id]||0)-(counts[x.id]||0));
   if(sort.value==='title')a.sort((x,y)=>x.title.localeCompare(y.title,'ja'));
   document.querySelector('#game-total').textContent=String(games.length).padStart(2,'0');
-  grid.innerHTML=a.length?a.map(g=>isLocked(g)?soonCard(g):card(g)).join(''):`<p class="empty">${PLAYROOM_CODE.app?'まだゲームがありません。16桁のゲームコードを入れると、ここに追加されます。':'ゲームは、ホーム画面に追加した（PCではインストールした）PLAYROOMから遊べます。'}</p>`;
+  if(window.SHELF){SHELF.draw(v);if(SHELF.editing)return}
+  const one=g=>isLocked(g)?soonCard(g):card(g),fold=e=>SHELF.folderCard(e.folder,e.games);
+  if(v.folder&&!a.length){grid.innerHTML='<p class="empty">このフォルダは空です。「並べ替え・フォルダ」から、ゲームを入れられます。</p>';return}
+  grid.innerHTML=a.length||folders.length?(mine?v.list.map(e=>e.folder?fold(e):one(e.game)):[...folders.map(fold),...a.map(one)]).join(''):`<p class="empty">${PLAYROOM_CODE.app?'まだゲームがありません。16桁のゲームコードを入れると、ここに追加されます。':'ゲームは、ホーム画面に追加した（PCではインストールした）PLAYROOMから遊べます。'}</p>`;
 }
 const covers=new Map();
 async function reload(shown){
@@ -44,7 +48,8 @@ const show=()=>new Promise((ok,ng)=>reload(ok).catch(ng));
 async function load(){
   try{voted=new Set(JSON.parse(sessionStorage.getItem('playroom_voted')||'[]'))}catch{}
   try{localStorage.removeItem('playroom_admin')}catch{}
-  PLAYROOM_CODE.form(document.querySelector('#code-form'),()=>show());
+  if(window.SHELF)SHELF.init({games:()=>games,render,edit:()=>{sort.value='mine'}});
+  PLAYROOM_CODE.form(document.querySelector('#code-form'),()=>{if(window.SHELF)SHELF.home();return show()});
   syncClock().then(()=>{render();scheduleUnlock()});
   render();
   try{
