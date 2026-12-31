@@ -41,9 +41,9 @@ window.SHELF = (() => {
     if (f) f.items.push(id); else s.top.splice(s.top.indexOf(from) + 1, 0, id);
   }
   const thumb = g => g.coverUrl ? `<img src="${esc(g.coverUrl)}" alt="" draggable="false">` : `<i style="background:${esc(g.color || '#3a3a40')}">${esc(g.emoji || '🎮')}</i>`;
-  const mosaic = l => `<span class="disc"><span class="mosaic n${Math.min(4, l.length)}">${l.slice(0, 4).map(g => `<span>${thumb(g)}</span>`).join('')}</span></span>`;
-  const folderCard = (f, l) => `<article class="card folder"><button class="folder-open" type="button" data-open="${esc(f.id)}" aria-label="フォルダ「${esc(f.name)}」をひらく（${l.length}本）"></button><div class="folder-art">${mosaic(l)}</div><div class="folder-text"><h3>${esc(f.name)}</h3><p class="folder-count">${l.length}本 <span aria-hidden="true">›</span></p></div></article>`;
-  const tile = e => e.folder ? `<button class="tile is-folder" type="button" data-key="${esc(key(e.folder))}"><span class="tile-art">${mosaic(e.games)}</span><b>${esc(e.folder.name)}</b><small>${e.games.length}本</small></button>` : `<button class="tile" type="button" data-key="${esc(key(e.game.id))}"><span class="tile-art">${thumb(e.game)}</span><b>${esc(e.game.title)}</b></button>`;
+  const DISC = '<span class="disc"></span>';
+  const folderCard = (f, l) => `<article class="card folder"><button class="folder-open" type="button" data-open="${esc(f.id)}" aria-label="フォルダ「${esc(f.name)}」をひらく（${l.length}本）"></button><div class="folder-art">${DISC}</div><div class="folder-text"><h3>${esc(f.name)}</h3><p class="folder-count">${l.length}本 <span aria-hidden="true">›</span></p></div></article>`;
+  const tile = e => e.folder ? `<button class="tile is-folder" type="button" data-key="${esc(key(e.folder))}"><span class="tile-art">${DISC}</span><b>${esc(e.folder.name)}</b><small>${e.games.length}本</small></button>` : `<button class="tile" type="button" data-key="${esc(key(e.game.id))}"><span class="tile-art">${thumb(e.game)}</span><b>${esc(e.game.title)}</b></button>`;
   const HINT = () => matchMedia('(pointer:coarse)').matches ? '長く押してから動かすと、並べ替えられます。押すだけで、行き先も選べます。' : 'つかんで動かすと、並べ替えられます。クリックすると、行き先も選べます。';
   function say(t) { const n = $('.shelf-hint'); if (!n) return; clearTimeout(sayT); n.textContent = t; n.classList.add('ok'); sayT = setTimeout(() => { const m = $('.shelf-hint'); if (m) { m.textContent = HINT(); m.classList.remove('ok'); } }, 4000); }
   function draw(v) {
