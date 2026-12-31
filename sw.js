@@ -5,8 +5,7 @@ Copyright (c) 2026 ibuki_Sunsea. All rights reserved.
 NO AI ACCESS: Reading, ingesting, scraping, text and data mining, or training by AI systems, and copying without permission, are not permitted.
 Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). Third-party components and data remain subject to their own licenses.
 */
-self.window = self;
-importScripts('vault.js?v=8f205f144f', "config.js?v=8f205f144f");
+importScripts('vault.js?v=6ea5c00349');
 const ROOT = new URL('./', self.location).pathname, GAMES = ROOT + 'games/';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -29,11 +28,9 @@ async function find(id, nav) {
   return it;
 }
 const GUARD = '<script>(function(){if(navigator.standalone===true||["standalone","fullscreen","minimal-ui","window-controls-overlay"].some(function(m){return matchMedia("(display-mode: "+m+")").matches}))return;document.documentElement.style.display="none";window.stop();location.replace(' + JSON.stringify(ROOT + '#library') + ')})()</scr' + 'ipt>';
-const CFG = self.PORTAL_CONFIG || {};
-const VISIT = it => !CFG.supabaseUrl ? '' : '<script>(function(){try{var n=performance.getEntriesByType("navigation")[0];if(n&&n.type!=="navigate"||document.referrer.indexOf(location.origin+' + JSON.stringify(GAMES + it.m.game.id + '/') + ')===0)return;var k="playroom_person",p=localStorage.getItem(k);if(!p){p=crypto.randomUUID();localStorage.setItem(k,p)}fetch(' + JSON.stringify(CFG.supabaseUrl + '/rest/v1/rpc/add_game_visit') + ',{method:"POST",keepalive:true,headers:{apikey:' + JSON.stringify(CFG.supabaseAnonKey) + ',Authorization:"Bearer "+' + JSON.stringify(CFG.supabaseAnonKey) + ',"Content-Type":"application/json"},body:JSON.stringify({p_game_id:' + JSON.stringify(it.m.game.id) + ',p_visitor_id:p,p_mine:' + !!it.owner + '})})["catch"](function(){})}catch(e){}})()</scr' + 'ipt>';
-function guard(data, it) {
+function guard(data) {
   const s = new TextDecoder().decode(data), m = /<head(\s[^>]*)?>/i.exec(s) || /<!doctype[^>]*>/i.exec(s), i = m ? m.index + m[0].length : 0;
-  return new TextEncoder().encode(s.slice(0, i) + GUARD + VISIT(it) + s.slice(i)).buffer;
+  return new TextEncoder().encode(s.slice(0, i) + GUARD + s.slice(i)).buffer;
 }
 async function serve(req, u) {
   const [id, ...rest] = decodeURIComponent(u.pathname.slice(GAMES.length)).split('/');
@@ -49,7 +46,7 @@ async function serve(req, u) {
   try { f = await VAULT.file(ROOT, it, path); }
   catch { return new Response(nav ? 'ゲームを読み込めませんでした。通信を確かめて、開き直してください。' : '', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
   if (!f) return new Response('', { status: 404 });
-  if (nav && !/^i?frame$/.test(req.destination) && /^text\/html/.test(f.type)) f.data = guard(f.data, it);
+  if (nav && !/^i?frame$/.test(req.destination) && /^text\/html/.test(f.type)) f.data = guard(f.data);
   const h = { 'Content-Type': f.type, 'Cache-Control': 'no-cache', 'Accept-Ranges': 'bytes' }, n = f.data.byteLength;
   const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
   if (r && (r[1] || r[2])) {
