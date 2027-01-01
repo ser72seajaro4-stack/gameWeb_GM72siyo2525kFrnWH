@@ -6,7 +6,7 @@ NO AI ACCESS: Reading, ingesting, scraping, text and data mining, or training by
 Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). Third-party components and data remain subject to their own licenses.
 */
 self.window = self;
-importScripts('vault.js?v=f7613b631f', "config.js?v=f7613b631f");
+importScripts('vault.js?v=23596da07f', "config.js?v=23596da07f");
 const ROOT = new URL('./', self.location).pathname, GAMES = ROOT + 'games/';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

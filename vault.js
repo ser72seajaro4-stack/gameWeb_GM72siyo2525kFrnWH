@@ -96,6 +96,14 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
     for (const q of await c.keys()) if (!packs.has(new URL(q.url).pathname)) await c.delete(q);
     return gone;
   }
+  const FREE = [{"id":"yorimichi-2027","vid":"280f068c4f0f91f885cfe47e1a434eb4","key":"xJL1L5liKunb87VHxKvm9xzJMn9rTct5QuQfo4lJ4dQ="}];
+  const isFree = id => FREE.some(f => f.id === id);
+  async function free(root) {
+    const have = new Set((await items()).map(i => i.vid));
+    await Promise.all(FREE.filter(f => f.vid && !have.has(f.vid)).map(async f => {
+      try { const key = await aes(unb64(f.key)), m = await manifest(root, f.vid, key); if (m) await put({ vid: f.vid, key, m, at: Date.now() }); } catch {}
+    }));
+  }
   const list = async () => (await items()).filter(i => i.m.game).sort((a, b) => a.at - b.at);
   const mem = new Map();
   function pack(root, vid, name) {
@@ -126,5 +134,5 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
     const buf = await src.slice(off, off + len).arrayBuffer();
     return { type, data: await open(it.key, buf, path) };
   }
-  g.VAULT = { digits, add, rest, refresh, list, drop, items, put, manifest, file };
+  g.VAULT = { digits, free, isFree, add, rest, refresh, list, drop, items, put, manifest, file };
 })(self);
