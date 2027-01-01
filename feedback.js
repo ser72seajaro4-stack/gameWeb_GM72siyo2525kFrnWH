@@ -36,6 +36,7 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
     const list = (window.PLAYROOM_GAMES || { games: [] }).games;
     return list.filter(g => !g.soon && (!g.releaseAt || Date.now() + timeOffset >= Date.parse(g.releaseAt)));
   }
+  const ask = new URLSearchParams(location.search).get('game') || '';
   if (window.VAULT) VAULT.list().then(l => { window.PLAYROOM_GAMES = { games: l.map(i => i.m.game) }; buildGames(); }).catch(() => {});
   let builtKey = null;
   function buildGames() {
@@ -47,7 +48,8 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
       .concat(released().map(g => `<option value="${esc(g.id)}">${esc(g.title)}</option>`))
       .concat('<option value="other">その他（サイト全体・新しいゲームの希望など）</option>');
     gameSel.innerHTML = opts.join('');
-    gameSel.value = [...gameSel.options].some(o => o.value === keep && keep) ? keep : '';
+    const has = v => v && [...gameSel.options].some(o => o.value === v);
+    gameSel.value = has(keep) ? keep : has(ask) ? ask : '';
   }
   function esc(v) { return String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function updateCount() {
@@ -187,6 +189,10 @@ Exception: work requested or authorized by the copyright holder (ibuki_Sunsea). 
   msg.addEventListener('input', updateCount);
   gameSel.addEventListener('focus', buildGames);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) buildGames(); });
+  if (window !== top && new URLSearchParams(location.search).has('in')) {
+    document.documentElement.classList.add('fb-in');
+    document.querySelectorAll('.fb-rule a').forEach(a => a.replaceWith(a.textContent));
+  }
   buildGames(); updateCount(); drawThumbs();
   if (!configured) { say('意見箱は準備中です。', 'warn'); form.classList.add('is-off'); }
 })();

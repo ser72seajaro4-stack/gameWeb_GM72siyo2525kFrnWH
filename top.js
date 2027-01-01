@@ -58,12 +58,12 @@ window.TOP = (() => {
   async function load() {
     if (!configured) return;
     try {
-      const r = await fetch('rank/list.json?v=23596da07f'); if (!r.ok) return;
+      const r = await fetch('rank/list.json?v=4748550391'); if (!r.ok) return;
       const all = new Map((await r.json()).map(g => [g.id, g])), ids = await rpc('get_game_ranking', { p_game_ids: [...all.keys()] });
       order = ids.map(i => all.get(i)).filter(Boolean).slice(0, 10);
     } catch { return; }
     if (!order.length) return;
-    rank.querySelector('ol').innerHTML = order.map((g, i) => `<li><button type="button" data-id="${esc(g.id)}"><b${i < 3 ? ' class="m"' : ''}>${i + 1}</b><span class="pic"><img src="rank/${esc(g.id)}.jpg?v=23596da07f" alt="" loading="lazy">${LOCK}</span><span><strong>${titleHtml(g)}</strong><small></small></span></button></li>`).join('');
+    rank.querySelector('ol').innerHTML = order.map((g, i) => `<li><button type="button" data-id="${esc(g.id)}"><b${i < 3 ? ' class="m"' : ''}>${i + 1}</b><span class="pic"><img src="rank/${esc(g.id)}.jpg?v=4748550391" alt="" loading="lazy">${LOCK}</span><span><strong>${titleHtml(g)}</strong><small></small></span></button></li>`).join('');
     rank.hidden = false; marks(games);
   }
   function marks(l) {

@@ -369,3 +369,4 @@ main{position:relative}
 .card-body:has(.plays) .like{grid-row:1/3}.card-body:has(.plays) .play{grid-row:3}.card-body:has(.plays) .desc{grid-row:4}
 @media(max-width:700px){.plays{margin-top:-3px;font-size:13px}.plays svg{width:11px;height:11px}}
 main{overflow-x:clip}
+.fb-in .gnav,.fb-in .gfoot,.fb-in .fb-back{display:none}.fb-in .feedback{padding-top:24px}

@@ -15,7 +15,7 @@ window.PLAYROOM_CODE = (() => {
       const p = new URL(r.scope).pathname;
       if (p !== root && p.startsWith(root)) await r.unregister();
     }
-    const r = await navigator.serviceWorker.register(root + 'sw.js?v=23596da07f', { scope: root });
+    const r = await navigator.serviceWorker.register(root + 'sw.js?v=4748550391', { scope: root });
     if (!r.active) await new Promise(res => { const w = r.installing || r.waiting; const f = () => /activated|redundant/.test(w.state) && res(); w.addEventListener('statechange', f); f(); });
     return true;
   })().catch(() => false), new Promise(r => setTimeout(r, 30000, false))]);
